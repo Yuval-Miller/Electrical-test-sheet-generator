@@ -37,7 +37,7 @@ The user enters the harness connectors and their pin counts in a table. The tool
 
 ## How to use
 
-1. Open the [live demo](https://yuval-miller.github.io/Electrical-test-sheet-generator/), or download `index.html` and open it in a browser.
+1. Download `index.html` and open it in a browser.
 2. Choose a language.
 3. Optionally enter the drawing number.
 4. Enter each connector's name and number of pins. Press Enter to add a new connector row. The number of tests fills in automatically.
