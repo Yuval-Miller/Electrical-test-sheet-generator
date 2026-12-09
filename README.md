@@ -2,10 +2,6 @@
 
 A browser-based tool that generates printable A4 test sheets for manual continuity testing of wire harnesses, with a defined place for every result.
 
-**Live demo:** https://yuval-miller.github.io/Electrical-test-sheet-generator/
-
-![Screenshot of the generator](docs/screenshot.png)
-
 ## The problem
 
 During manual continuity testing of wire harnesses with a Fluke meter, assemblers recorded results on a paper sheet. That sheet was disorganized and had no clear place for results. A harness can have several connectors, each with anywhere from 1 to 30 pins to test. Because there was no defined place for each result, results were often written unclearly or left out, and the quality manager raised this as a problem.
@@ -16,7 +12,7 @@ The user enters the harness connectors and their pin counts in a table. The tool
 
 **Who it is for:** assemblers and quality staff who perform and record manual continuity tests on wire harnesses.
 
-**Status:** finished and in regular use at the author's workplace.
+**Status:** finished and in regular use in a production environment.
 
 ## Features
 
