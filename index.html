@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחולל דפי בדיקה חשמלית</title>
+<style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--ink:#2b2a27;--mute:#787774;--line:#e8e7e3;--bg:#f7f6f3;--accent:#2563eb;--accent-soft:#eef4ff;--blue:#2563eb;--blue-soft:#eef4ff;--blue-bd:#d5e3fb;--green:#16a34a;--green-soft:#eafaf0;--green-bd:#c6ecd5;--radius:14px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);font-size:15px}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:10px 20px;border:1px solid #d3d2ce;background:#fff;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{background:#f3f2ef}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1d4fd0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.link:focus-visible,input:focus-visible,.langbtn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.28)}
+.link{border:none;background:none;color:var(--accent);cursor:pointer;font:inherit;padding:4px 0}
+.link:hover{text-decoration:underline}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px;line-height:1.5}
+.note.warn{color:#9a6700}
+.btn.print{background:#111827;border-color:#111827;color:#fff;font-size:15px;padding:11px 24px}
+.btn.print:hover{background:#000}
+.btn.print svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.langbar{position:fixed;top:12px;z-index:15;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+html[dir=rtl] .langbar{left:14px}
+html[dir=ltr] .langbar{right:14px}
+.langbtn{border:none;background:none;font:inherit;font-weight:600;font-size:13px;color:var(--mute);cursor:pointer;padding:5px 12px;border-radius:999px;transition:background .15s,color .15s}
+.langbtn:hover{background:#f3f2ef}
+.langbtn.active{background:var(--accent);color:#fff}
+.splash{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.splashcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:46px 40px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.07);max-width:440px;width:100%}
+.splashcard .logo{width:60px;height:60px;margin:0 auto 18px;border-radius:16px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.splashcard .logo svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.splashcard h1{margin:0 0 6px;font-size:23px}
+.splashcard p{margin:0 0 26px;color:var(--mute);font-size:14px}
+.langchoose{display:grid;gap:10px}
+.langchoose button{font:inherit;font-weight:600;font-size:16px;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s;display:flex;align-items:center;justify-content:center;gap:10px}
+.langchoose button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.langchoose .tagn{font-size:12px;font-weight:700;color:var(--mute);background:#f1f0ec;border-radius:6px;padding:2px 7px}
+.wrap{max-width:640px;margin:0 auto;padding:64px 20px 70px}
+.title{font-size:27px;font-weight:700;margin:0 0 6px}
+.sub{margin:0 0 26px;color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:4px 26px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.field{padding:20px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:none}
+.field>label,.lab{display:block;font-weight:600;margin-bottom:9px}
+.tag{color:var(--mute);font-weight:400;font-size:13px}
+input[type=text],input[type=number]{font:inherit;padding:9px 12px;border:1px solid #d9d8d4;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input[type=text]:focus,input[type=number]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+#drawing{max-width:280px}
+#tests,#units{max-width:150px}
+.connhead,.conn{display:grid;grid-template-columns:1fr 110px 34px;gap:8px}
+.connhead{font-size:12.5px;color:var(--mute);margin-bottom:5px}
+.conn{margin-bottom:8px}
+.x{border:none;background:#f1f0ec;border-radius:8px;cursor:pointer;color:#666;font-size:14px}
+.x:hover{background:#f7d4d4;color:#a33}
+.kbdhint{margin-top:10px;font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+kbd{font-family:inherit;font-size:11.5px;font-weight:700;background:#f1f0ec;border:1px solid #d9d8d4;border-bottom-width:2px;border-radius:6px;padding:2px 7px;color:#555}
+.createbar{margin-top:22px;text-align:center}
+.createbar .btn{width:100%;padding:14px;font-size:16px;justify-content:center}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line)}
+html[dir=rtl] .topbar{padding-left:200px}
+html[dir=ltr] .topbar{padding-right:200px}
+.pvsum{font-weight:600;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar{max-width:1000px;margin:16px auto 0;border-radius:12px;padding:14px 18px}
+.toolbar.blue{background:var(--blue-soft);border:1px solid var(--blue-bd)}
+.toolbar.green{background:var(--green-soft);border:1px solid var(--green-bd)}
+.tb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tb-title{font-weight:700;margin:0;display:flex;align-items:center;gap:7px;font-size:14.5px}
+.toolbar.blue .tb-title{color:#1d4fd0}
+.toolbar.green .tb-title{color:#12813a}
+.tb-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tb-tips{margin:10px 0 0;font-size:12.5px;color:#555;line-height:1.7;display:flex;flex-wrap:wrap;gap:4px 14px}
+.tb-tips span{white-space:nowrap}
+.tb-tips kbd{margin:0 2px}
+#preview{zoom:.8;padding:20px 0 10px}
+.bottombar{text-align:center;padding:10px 0 50px}
+.backdrop{position:fixed;inset:0;background:rgba(20,20,20,.42);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:18px;width:100%;max-width:520px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.dialog h2{margin:0 0 4px;font-size:21px}
+.dialog .s{margin:0 0 20px;color:var(--mute);font-size:14px}
+.opts{display:grid;gap:12px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.optbox{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;transition:border-color .15s,background .15s,box-shadow .15s}
+.opt:hover .optbox{border-color:#c9c8c3}
+.opt.blue input:checked+.optbox{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 1px var(--blue)}
+.opt.green input:checked+.optbox{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 1px var(--green)}
+.opt input:focus-visible+.optbox{box-shadow:0 0 0 3px rgba(37,99,235,.28)}
+.ico{flex:0 0 44px;height:44px;border-radius:12px;background:#f1f0ec;color:#555;display:flex;align-items:center;justify-content:center}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.opt.blue input:checked+.optbox .ico{background:#fff;color:var(--blue)}
+.opt.green input:checked+.optbox .ico{background:#fff;color:var(--green)}
+.txt{flex:1}
+.txt b{display:block;font-size:16px;margin-bottom:3px}
+.txt small{display:block;color:var(--mute);font-size:13px;line-height:1.5}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;vertical-align:middle;background:var(--blue-soft);color:var(--blue)}
+.dactions{display:flex;gap:8px;margin-top:22px}
+.dactions .btn{flex:1;justify-content:center}
+.toast{position:fixed;z-index:200;background:#fff;border:1px solid #f0c9c9;border-left:4px solid #d33;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:600;color:#8a2020;box-shadow:0 8px 28px rgba(0,0,0,.16);max-width:260px;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.toast.show{opacity:1}
+html[dir=rtl] .toast{border-left:1px solid #f0c9c9;border-right:4px solid #d33}
+#seqFloat{position:absolute;z-index:40;display:none;background:var(--green);color:#fff;border:none;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
+#seqFloat:hover{background:#12813a}
+#seqFloat.show{display:block}
+#fillFloat{position:absolute;z-index:40;display:none;background:#ea580c;color:#fff;border:none;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
+#fillFloat:hover{background:#c2410c}
+#fillFloat.show{display:block}
+@page pA{size:A4 portrait;margin:0}
+@page pB{size:A4 landscape;margin:0}
+.page{background:#fff;color:#000;direction:rtl;overflow:hidden;margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.3);break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+.page.A{page:pA;width:210mm;height:296mm;padding:3mm 9mm 0}
+.page.B{page:pB;width:297mm;height:209mm;padding:4mm 6.6mm 0}
+.page h1{margin:0;text-align:center;font-size:16pt;line-height:1.2}
+.page h2{margin:2mm 0 0;text-align:center;font-size:10pt}
+.fields{display:flex;justify-content:space-between;margin-top:6mm}
+.f{display:flex;align-items:flex-end;gap:1.5mm;font-size:10pt;font-weight:700;white-space:nowrap}
+.line{display:inline-block;width:38mm;height:5mm;border-bottom:1px solid #000;text-align:center;font-weight:400;font-size:10pt;line-height:5mm}
+.B .line{width:44mm}
+.band{margin-top:5mm;background:#333;color:#fff;font-weight:700;font-size:11.5pt;padding:0 4mm;height:10mm;display:flex;align-items:center}
+.B .band{height:8mm;margin-top:4mm;font-size:11pt}
+.instr{margin:3mm 0;font-size:8pt;font-weight:700;line-height:1.5}
+.B .instr{margin:3mm 0 2.5mm;font-size:7.5pt}
+.t{width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000}
+.t th,.t td{border:1px solid #000;padding:0;text-align:center;overflow:hidden}
+.t th{background:#f0f0f0;font-weight:700}
+.t td{background:#fff}
+.A .t th{height:10mm;font-size:10pt}
+.A .t td{height:8.4mm;font-size:10pt}
+.B .t th{height:7mm;font-size:7.5pt;line-height:1.15}
+.B .t td{height:6.1mm;font-size:8pt}
+.t td.no{font-weight:700}
+.t th.off,.t td.off{background:#fff}
+.t tr.offrow td{background:#fff!important}
+.t td.edit{background:#f6f9ff;cursor:text;white-space:nowrap}
+.t td.edit:focus{background:#fff;outline:2px solid var(--accent);outline-offset:-2px}
+.t td.edit.selected{background:#fff2c2!important;outline:2px solid #e0a800;outline-offset:-2px}
+.t td.edit.dragover{background:#d7f3e0!important;outline:2px dashed var(--green);outline-offset:-2px}
+.t td.edit.dragging{opacity:.4}
+.line.editable{cursor:pointer}
+.line.editable:hover{background:#eef4ff}
+.line.editing{outline:2px solid var(--accent);outline-offset:1px;background:#fff;cursor:text}
+#preview.marking, #preview.marking *{user-select:none!important;-webkit-user-select:none!important}
+.foot{display:flex;gap:5mm;font-size:10pt;font-weight:700;align-items:flex-end}
+.A .foot{margin-top:8mm}
+.A .foot2{margin-top:5mm}
+.B .foot{margin-top:6mm}
+.foot .s{width:21mm}
+.line.long{width:130mm}
+.grow{flex:1}
+.B .f.grow{display:flex}
+.B .f.grow .line{width:auto;flex:1}
+@media print{
+  body{background:#fff}
+  #screenSplash,#screenForm,.topbar,.toolbar,.bottombar,.backdrop,.langbar,.toast,#seqFloat,#fillFloat{display:none!important}
+  #preview{zoom:1!important;padding:0!important}
+  .page{margin:0!important;box-shadow:none!important}
+  .t td.edit{background:#fff!important;outline:none!important}
+  .t td.edit.selected,.t td.edit.dragover{background:#fff!important;outline:none!important}
+  .line.editable,.line.editing{outline:none!important;background:transparent!important}
+}
+</style>
+</head>
+<body>
+<div class="langbar" id="langbar" hidden>
+  <button type="button" class="langbtn" data-lang="he">עברית</button>
+  <button type="button" class="langbtn" data-lang="en">English</button>
+  <button type="button" class="langbtn" data-lang="ru">Русский</button>
+</div>
+<div id="screenSplash" class="splash">
+  <div class="splashcard">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+    <h1 data-i18n="splashTitle">מחולל דפי בדיקה חשמלית</h1>
+    <p data-i18n="splashSub">בחר שפה כדי להתחיל</p>
+    <div class="langchoose">
+      <button type="button" data-lang="he">עברית</button>
+      <button type="button" data-lang="en">English <span class="tagn">EN</span></button>
+      <button type="button" data-lang="ru">Русский</button>
+    </div>
+  </div>
+</div>
+<div id="screenForm" hidden>
+  <div class="wrap">
+    <h1 class="title" data-i18n="formTitle">מחולל דפי בדיקה חשמלית</h1>
+    <p class="sub" data-i18n="formSub">מלא כמה פרטים וקבל דפי בדיקה מוכנים להדפסה.</p>
+    <div class="card">
+      <div class="field">
+        <label for="drawing"><span data-i18n="drawingLabel">מספר שרטוט</span> <span class="tag" data-i18n="optional">(לא חובה)</span></label>
+        <input type="text" id="drawing" data-i18n-ph="drawingPh" placeholder="למשל 12345-A" autocomplete="off">
+      </div>
+      <div class="field">
+        <span class="lab"><span data-i18n="connsLabel">קונקטורים</span> <span class="tag" data-i18n="optional">(לא חובה)</span></span>
+        <div class="connhead"><span data-i18n="connName">שם / מספר קונקטור</span><span data-i18n="connPins">כמה פינים</span><span></span></div>
+        <div id="conns"></div>
+        <button type="button" class="link" id="addConn" data-i18n="addConn">+ הוסף קונקטור</button>
+        <p class="kbdhint"><kbd>Enter</kbd> <span data-i18n="hintEnterConn">מוסיף שורת קונקטור חדשה</span> · <kbd>Tab</kbd> <span data-i18n="hintTab">מעבר בין שדות</span></p>
+        <p class="note" id="pinsTotal" hidden></p>
+      </div>
+      <div class="field">
+        <label for="tests" data-i18n="testsLabel">כמה בדיקות יש לבצע?</label>
+        <input type="number" id="tests" min="1" max="300" placeholder="0">
+        <p class="note" id="testsNote"></p>
+      </div>
+      <div class="field">
+        <label for="units" data-i18n="unitsLabel">כמה יחידות מייצרים מאותה רתמה?</label>
+        <input type="number" id="units" min="1" max="300" placeholder="0">
+      </div>
+    </div>
+    <div class="createbar">
+      <p class="note" id="liveSummary" style="margin:0 0 10px"></p>
+      <button type="button" class="btn primary" id="btnCreate" disabled data-i18n="btnCreate">צור דפי בדיקה</button>
+    </div>
+  </div>
+</div>
+<div id="screenPreview" hidden>
+  <div class="topbar">
+    <button type="button" class="btn" id="btnBack"><span data-i18n="btnBack">חזרה לעריכה</span></button>
+    <div class="pvsum" id="pvSummary"></div>
+    <div class="acts">
+      <button type="button" class="btn" id="btnExcel" data-i18n="btnExcel">מלא במחשב (Excel)</button>
+      <button type="button" class="btn print" id="btnPrintTop"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg><span data-i18n="btnPrint">הדפס</span></button>
+    </div>
+  </div>
+  <div class="toolbar green" id="toolbar">
+    <div class="tb-head">
+      <p class="tb-title"><span id="tbDot">🟢</span> <span id="tbTitle"></span></p>
+      <div class="tb-actions"></div>
+    </div>
+    <p class="tb-tips" id="tbTips"></p>
+  </div>
+  <div id="preview"></div>
+  <div class="bottombar">
+    <button type="button" class="btn print" id="btnPrintBottom"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg><span data-i18n="btnPrint">הדפס</span></button>
+  </div>
+</div>
+<div class="backdrop" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="dialog">
+    <h2 id="mTitle" data-i18n="modalTitle">איך ליצור את הדפים?</h2>
+    <p class="s" data-i18n="modalSub">בחר אפשרות אחת.</p>
+    <div class="opts">
+      <label class="opt blue">
+        <input type="radio" name="mode" value="blank" checked>
+        <span class="optbox">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>
+          <span class="txt">
+            <b><span data-i18n="optBlankTitle">הדפס ריק</span><span class="badge" data-i18n="defaultBadge">ברירת מחדל</span></b>
+            <small data-i18n="optBlankDesc">צור דפים עם טבלה ריקה – ואפשר גם לערוך על המסך לפני ההדפסה.</small>
+          </span>
+        </span>
+      </label>
+      <label class="opt green">
+        <input type="radio" name="mode" value="auto" id="optAuto">
+        <span class="optbox">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+          <span class="txt">
+            <b data-i18n="optAutoTitle">מלא עם עזרה</b>
+            <small data-i18n="optAutoDesc">התוכנה תמלא אוטומטית את עמודת "מקור" לפי הקונקטורים – ואפשר לערוך הכל לפני ההדפסה.</small>
+            <small class="why" id="whyAuto" hidden style="color:#9a6700;margin-top:5px"></small>
+          </span>
+        </span>
+      </label>
+    </div>
+    <div class="dactions">
+      <button type="button" class="btn primary" id="btnGo" data-i18n="btnGo">צור דפים</button>
+      <button type="button" class="btn" id="btnCancel" data-i18n="btnCancel">ביטול</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<button type="button" id="seqFloat"></button>
+<button type="button" id="fillFloat"></button>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const MAX = 300;
+let model=null, data=null, dirty=false, lastAuto=null, curMode='blank';
+
+const I18N = {
+  he:{dir:'rtl',
+    splashTitle:'מחולל דפי בדיקה חשמלית', splashSub:'בחר שפה כדי להתחיל',
+    formTitle:'מחולל דפי בדיקה חשמלית', formSub:'מלא כמה פרטים וקבל דפי בדיקה מוכנים להדפסה.',
+    drawingLabel:'מספר שרטוט', optional:'(לא חובה)', drawingPh:'למשל 12345-A',
+    connsLabel:'קונקטורים', connName:'שם / מספר קונקטור', connPins:'כמה פינים', connPh:'שם קונקטור',
+    addConn:'+ הוסף קונקטור', hintEnterConn:'מוסיף שורת קונקטור חדשה', hintTab:'מעבר בין שדות',
+    testsLabel:'כמה בדיקות יש לבצע?', unitsLabel:'כמה יחידות מייצרים מאותה רתמה?',
+    btnCreate:'צור דפי בדיקה', btnBack:'חזרה לעריכה', btnExcel:'מלא במחשב (Excel)', btnPrint:'הדפס',
+    tbSeq:'⬇ השלם רצף מספרים סידוריים',
+    fillBtn:'⬇ מלא עמודה זו בערך',
+    tbTitleBlank:'מצב: הדפס ריק — כל התאים ניתנים לעריכה',
+    tbTitleAuto:'מצב: מלא עם עזרה — עמודת "מקור" מולאה אוטומטית',
+    modalTitle:'איך ליצור את הדפים?', modalSub:'בחר אפשרות אחת.',
+    optBlankTitle:'הדפס ריק', defaultBadge:'ברירת מחדל',
+    optBlankDesc:'צור דפים עם טבלה ריקה – ואפשר גם לערוך על המסך לפני ההדפסה.',
+    optAutoTitle:'מלא עם עזרה',
+    optAutoDesc:'התוכנה תמלא אוטומטית את עמודת "מקור" לפי הקונקטורים – ואפשר לערוך הכל לפני ההדפסה.',
+    btnGo:'צור דפים', btnCancel:'ביטול',
+    pageWord1:'דף אחד',
+    pageWordN:n=>n+' דפים',
+    sumTpl:(a,b,t)=>`חלק א': ${a} · חלק ב': ${b} · סה"כ ${t}`,
+    liveNeed:'הזן מספר בדיקות וכמות יחידות כדי להמשיך',
+    testsNoteEmpty:'אם לא הזנת קונקטורים, הקלד כאן את מספר הבדיקות.',
+    testsNoteAuto:(sum,lim)=>`מחושב אוטומטית: סה"כ ${sum} פינים` + (lim ? ` (מוגבל ל-${MAX})` : '') + '. אפשר לשנות ידנית.',
+    testsNoteManual:(sum,auto)=>`הוזן ידנית (סה"כ הפינים: ${sum}). <button type="button" class="link" id="resetTests">החזר ל-${auto}</button>`,
+    pinsTotal:(c,p)=>`סה"כ: ${c} קונקטורים · ${p} פינים`,
+    whyNoPins:'כדי להשתמש באפשרות זו, הזן קונקטורים ופינים בטופס.',
+    whyNoName:'חסר שם לאחד הקונקטורים בטופס.',
+    confirmBack:'חזרה לעריכה תמחק את מה שהקלדת בדפים. להמשיך?',
+    tips:['לחיצה על תא = הקלדה','גרירה = החלפת תוכן (Swap)','Ctrl+לחיצה/גרירה = סימון','Ctrl+A = סימון כל הדף','Ctrl+C / Ctrl+V = העתקה/הדבקה','Backspace = מחיקת תא/מסומנים','לחיצה כפולה על תאריך/שם בודק/הערות = עריכה','Tab/Enter = מעבר בין תאים'],
+    errNoRoom:'אין מספיק מקום בעמודה',
+    errSeqNum:'סמן תאים בעמודת מספר סידורי, והתא הראשון חייב להכיל מספר',
+    seqColOnly:'רצף מספרים עובד רק בעמודת המספר הסידורי (S/N)'
+  },
+  en:{dir:'ltr',
+    splashTitle:'Electrical Test Sheet Generator', splashSub:'Choose a language to start',
+    formTitle:'Electrical Test Sheet Generator', formSub:'Fill in a few details and get printable test sheets.',
+    drawingLabel:'Drawing number', optional:'(optional)', drawingPh:'e.g. 12345-A',
+    connsLabel:'Connectors', connName:'Connector name / number', connPins:'Pins', connPh:'Connector name',
+    addConn:'+ Add connector', hintEnterConn:'adds a new connector row', hintTab:'move between fields',
+    testsLabel:'How many tests to perform?', unitsLabel:'How many units of the same harness?',
+    btnCreate:'Create test sheets', btnBack:'Back to editing', btnExcel:'Fill on computer (Excel)', btnPrint:'Print',
+    tbSeq:'⬇ Fill serial-number sequence',
+    fillBtn:'⬇ Fill this column with value',
+    tbTitleBlank:'Mode: Print blank — all cells are editable',
+    tbTitleAuto:'Mode: Fill with help — "Source" column auto-filled',
+    modalTitle:'How to create the sheets?', modalSub:'Choose one option.',
+    optBlankTitle:'Print blank', defaultBadge:'default',
+    optBlankDesc:'Create sheets with an empty table – you can also edit on screen before printing.',
+    optAutoTitle:'Fill with help',
+    optAutoDesc:'The app will auto-fill the "Source" column from the connectors – edit everything before printing.',
+    btnGo:'Create sheets', btnCancel:'Cancel',
+    pageWord1:'1 page',
+    pageWordN:n=>n+' pages',
+    sumTpl:(a,b,t)=>`Part A: ${a} · Part B: ${b} · Total ${t}`,
+    liveNeed:'Enter number of tests and units to continue',
+    testsNoteEmpty:'If you did not enter connectors, type the number of tests here.',
+    testsNoteAuto:(sum,lim)=>`Auto-calculated: ${sum} pins total` + (lim ? ` (limited to ${MAX})` : '') + '. You can change it manually.',
+    testsNoteManual:(sum,auto)=>`Entered manually (total pins: ${sum}). <button type="button" class="link" id="resetTests">Reset to ${auto}</button>`,
+    pinsTotal:(c,p)=>`Total: ${c} connectors · ${p} pins`,
+    whyNoPins:'To use this option, enter connectors and pins in the form.',
+    whyNoName:'One of the connectors is missing a name.',
+    confirmBack:'Going back will erase what you typed in the sheets. Continue?',
+    tips:['Click a cell = type','Drag = swap content','Ctrl+click/drag = select','Ctrl+A = select whole page','Ctrl+C / Ctrl+V = copy/paste','Backspace = clear cell/selection','Double-click date/tester/notes = edit','Tab/Enter = move between cells'],
+    errNoRoom:'Not enough room in the column',
+    errSeqNum:'Select cells in the serial-number column; the first must contain a number',
+    seqColOnly:'Sequence fill works only in the serial-number (S/N) column'
+  },
+  ru:{dir:'ltr',
+    splashTitle:'Генератор листов электропроверки', splashSub:'Выберите язык для начала',
+    formTitle:'Генератор листов электропроверки', formSub:'Заполните несколько полей и получите готовые листы для печати.',
+    drawingLabel:'Номер чертежа', optional:'(необязательно)', drawingPh:'напр. 12345-A',
+    connsLabel:'Разъёмы', connName:'Имя / номер разъёма', connPins:'Контакты', connPh:'Имя разъёма',
+    addConn:'+ Добавить разъём', hintEnterConn:'добавляет новую строку разъёма', hintTab:'переход между полями',
+    testsLabel:'Сколько проверок выполнить?', unitsLabel:'Сколько единиц того же жгута?',
+    btnCreate:'Создать листы', btnBack:'Назад к редактированию', btnExcel:'Заполнить на ПК (Excel)', btnPrint:'Печать',
+    tbSeq:'⬇ Заполнить последовательность серийных номеров',
+    fillBtn:'⬇ Заполнить столбец этим значением',
+    tbTitleBlank:'Режим: Печать пустого — все ячейки редактируемы',
+    tbTitleAuto:'Режим: Заполнить с помощью — столбец «Источник» заполнен',
+    modalTitle:'Как создать листы?', modalSub:'Выберите один вариант.',
+    optBlankTitle:'Печать пустого', defaultBadge:'по умолчанию',
+    optBlankDesc:'Создать листы с пустой таблицей – можно также редактировать на экране перед печатью.',
+    optAutoTitle:'Заполнить с помощью',
+    optAutoDesc:'Программа автоматически заполнит столбец «Источник» по разъёмам – редактируйте всё перед печатью.',
+    btnGo:'Создать листы', btnCancel:'Отмена',
+    pageWord1:'1 лист',
+    pageWordN:n=>n+' листов',
+    sumTpl:(a,b,t)=>`Часть А: ${a} · Часть Б: ${b} · Всего ${t}`,
+    liveNeed:'Введите число проверок и единиц, чтобы продолжить',
+    testsNoteEmpty:'Если разъёмы не введены, укажите здесь число проверок.',
+    testsNoteAuto:(sum,lim)=>`Авторасчёт: всего ${sum} контактов` + (lim ? ` (ограничено до ${MAX})` : '') + '. Можно изменить вручную.',
+    testsNoteManual:(sum,auto)=>`Введено вручную (всего контактов: ${sum}). <button type="button" class="link" id="resetTests">Сбросить на ${auto}</button>`,
+    pinsTotal:(c,p)=>`Всего: ${c} разъёмов · ${p} контактов`,
+    whyNoPins:'Чтобы использовать этот вариант, введите разъёмы и контакты в форме.',
+    whyNoName:'У одного из разъёмов отсутствует имя.',
+    confirmBack:'Возврат к редактированию удалит введённое в листах. Продолжить?',
+    tips:['Клик по ячейке = ввод','Перетаскивание = обмен содержимым','Ctrl+клик/перетаск. = выделение','Ctrl+A = выделить весь лист','Ctrl+C / Ctrl+V = копир./вставка','Backspace = очистить ячейку/выделение','Двойной клик по дате/проверяющему/примечаниям = правка','Tab/Enter = переход между ячейками'],
+    errNoRoom:'Недостаточно места в столбце',
+    errSeqNum:'Выделите ячейки в столбце серийных номеров; первая должна содержать число',
+    seqColOnly:'Заполнение последовательности работает только в столбце серийных номеров (S/N)'
+  }
+};
+
+let lang='he';
+const T=()=>I18N[lang];
+
+function applyLang(l){
+  lang=l;
+  const t=I18N[l];
+  document.documentElement.lang=l;
+  document.documentElement.dir=t.dir;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(t[k] && typeof t[k]==='string') el.textContent=t[k];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    const k=el.getAttribute('data-i18n-ph');
+    if(t[k]) el.placeholder=t[k];
+  });
+  document.querySelectorAll('.langbtn').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));
+  refreshConnPlaceholders();
+  updateTestsNote();
+  refresh();
+  if(model){
+    $('pvSummary').textContent=summaryText({aPages:model.aPages,bPages:model.bPages});
+    updateToolbar();
+  }
+}
+
+function refreshConnPlaceholders(){
+  const t=T();
+  $('conns').querySelectorAll('.cn').forEach(i=>i.placeholder=t.connPh);
+}
+
+document.querySelectorAll('.langbtn, .langchoose button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    applyLang(b.dataset.lang);
+    if(!$('screenSplash').hidden){
+      $('screenSplash').hidden=true;
+      $('screenForm').hidden=false;
+      $('langbar').hidden=false;
+    }
+  });
+});
+
+const plural=n=>n===1?T().pageWord1:T().pageWordN(n);
+
+function addConn(focus){
+  const row=document.createElement('div');
+  row.className='conn';
+  row.innerHTML=
+    '<input type="text" class="cn" placeholder="'+esc(T().connPh)+'" autocomplete="off">'+
+    '<input type="number" class="cp" min="1" placeholder="0">'+
+    '<button type="button" class="x" title="הסר">✕</button>';
+  $('conns').appendChild(row);
+  if(focus) row.querySelector('.cn').focus();
+}
+
+function getConns(){
+  return [...$('conns').querySelectorAll('.conn')].map(r=>({
+    name:r.querySelector('.cn').value.trim(),
+    pins:Math.max(0,parseInt(r.querySelector('.cp').value)||0)
+  }));
+}
+
+const sumPins=()=>getConns().reduce((a,c)=>a+c.pins,0);
+
+$('addConn').onclick=()=>addConn(true);
+
+$('conns').addEventListener('input',e=>{
+  if(e.target.classList.contains('cp')) syncTests();
+});
+
+$('conns').addEventListener('keydown',e=>{
+  const rows=[...$('conns').querySelectorAll('.conn')];
+  const row=e.target.closest('.conn');
+  if(!row) return;
+  const idx=rows.indexOf(row);
+
+  if(e.key==='Enter'){
+    if(e.target.classList.contains('cp')){
+      const next=rows[idx+1];
+      if(next){
+        const nextName=next.querySelector('.cn');
+        const nextPins=next.querySelector('.cp');
+        if(nextName.value.trim()!=='' && nextPins.value.trim()===''){
+          e.preventDefault();
+          nextPins.focus();
+          return;
+        }
+      }
+    }
+    e.preventDefault();
+    addConn(true);
+    return;
+  }
+
+  if(e.key==='Tab' && !e.shiftKey && e.target.classList.contains('cp')){
+    const next=rows[idx+1];
+    if(next){
+      const nextName=next.querySelector('.cn');
+      if(nextName.value.trim()!==''){
+        e.preventDefault();
+        next.querySelector('.cp').focus();
+      }
+    }
+  }
+});
+
+$('conns').addEventListener('click',e=>{
+  if(!e.target.classList.contains('x')) return;
+  const rows=$('conns').querySelectorAll('.conn');
+  if(rows.length>1) e.target.parentNode.remove();
+  else rows[0].querySelectorAll('input').forEach(i=>i.value='');
+  syncTests();
+});
+
+function syncTests(){
+  const sum=sumPins();
+  if(sum>0){
+    const v=Math.min(sum,MAX);
+    $('tests').value=v;
+    lastAuto=v;
+  }else if(lastAuto!==null && $('tests').value===String(lastAuto)){
+    $('tests').value='';
+    lastAuto=null;
+  }
+  const conns=getConns().filter(c=>c.name||c.pins);
+  $('pinsTotal').hidden=sum===0;
+  $('pinsTotal').textContent=T().pinsTotal(conns.length,sum);
+  updateTestsNote();
+  refresh();
+}
+
+function updateTestsNote(){
+  const t=T(), sum=sumPins(), tv=parseInt($('tests').value)||0, el=$('testsNote'), auto=Math.min(sum,MAX);
+  if(sum===0){
+    el.className='note';
+    el.textContent=t.testsNoteEmpty;
+  }else if(tv===auto){
+    el.className='note';
+    el.textContent=t.testsNoteAuto(sum,sum>MAX);
+  }else{
+    el.className='note warn';
+    el.innerHTML=t.testsNoteManual(sum,auto);
+  }
+}
+
+$('testsNote').addEventListener('click',e=>{
+  if(e.target.id==='resetTests') syncTests();
+});
+
+const clamp=v=>Math.min(MAX,Math.max(0,parseInt(v)||0));
+
+function readData(){
+  return {
+    drawing:$('drawing').value.trim(),
+    tests:clamp($('tests').value),
+    units:clamp($('units').value)
+  };
+}
+
+function calc(d){
+  const aPages=Math.ceil(d.tests/20),
+        groups=Math.ceil(d.tests/10),
+        uPages=Math.ceil(d.units/20);
+  return {aPages,groups,uPages,bPages:groups*uPages};
+}
+
+const summaryText=c=>T().sumTpl(plural(c.aPages),plural(c.bPages),plural(c.aPages+c.bPages));
+
+function refresh(){
+  const d=readData(), ok=d.tests>0&&d.units>0;
+  $('btnCreate').disabled=!ok;
+  $('liveSummary').textContent=ok?summaryText(calc(d)):T().liveNeed;
+}
+
+$('tests').addEventListener('input',()=>{updateTestsNote();refresh();});
+$('units').addEventListener('input',refresh);
+['tests','units'].forEach(id=>$(id).addEventListener('change',()=>{
+  if($(id).value!=='') $(id).value=clamp($(id).value)||'';
+  updateTestsNote();
+  refresh();
+}));
+
+function buildModel(d,labels){
+  const c=calc(d), pages=[];
+
+  for(let p=0;p<c.aPages;p++){
+    pages.push({
+      type:'A',
+      n:p+1,
+      total:c.aPages,
+      rows:Array.from({length:20},(_,i)=>{
+        const n=p*20+i+1;
+        return n<=d.tests ? {n,s:labels[n-1]||'',d:''} : null;
+      })
+    });
+  }
+
+  let k=0;
+  for(let u=0;u<c.uPages;u++){
+    for(let g=0;g<c.groups;g++){
+      k++;
+      const cols=Array.from({length:10},(_,i)=>{
+        const n=g*10+i+1;
+        return n<=d.tests ? n : null;
+      });
+      const used=cols.filter(x=>x);
+      pages.push({
+        type:'B',
+        n:k,
+        total:c.bPages,
+        cols,
+        from:used[0],
+        to:used[used.length-1],
+        rows:Array.from({length:20},(_,i)=>{
+          const n=u*20+i+1;
+          return n<=d.units ? n : null;
+        })
+      });
+    }
+  }
+
+  return {pages,aPages:c.aPages,bPages:c.bPages};
+}
+
+function makeLabels(conns,limit){
+  const out=[];
+  for(const c of conns){
+    if(c.pins<=0 || !c.name) continue;
+    for(let p=1;p<=c.pins && out.length<limit;p++){
+      out.push(`${c.name}.${p}`);
+    }
+    if(out.length>=limit) break;
+  }
+  return out;
+}
+
+function headHTML(d){
+  const ed=(cls,val)=>`<span class="line editable ${cls}" data-key="${cls}" dir="auto">${esc(val)}</span>`;
+  return `<h1>בדיקה חשמלית ידנית</h1><h2>מחלקת חשמל</h2>
+  <div class="fields">
+    <div class="f">תאריך:${ed('date','')}</div>
+    <div class="f">מספר שרטוט:${ed('drawing',d.drawing)}</div>
+    <div class="f">שם בודק:${ed('tester','')}</div>
+  </div>`;
+}
+function cellEdit(pi,ri,f,col,v){
+  return `<td class="edit" contenteditable="true" draggable="true" dir="auto" spellcheck="false" data-p="${pi}" data-r="${ri}" data-f="${f}" data-col="${col}">${esc(v)}</td>`;
+}
+
+function pageA(p,pi,d){
+  const rows=p.rows.map((x,ri)=>x
+    ? `<tr><td class="no">${x.n}</td>${cellEdit(pi,ri,'s','src',x.s)}${cellEdit(pi,ri,'d','tgt',x.d)}</tr>`
+    : `<tr class="offrow"><td class="no"></td><td></td><td></td></tr>`).join('');
+  return `<section class="page A">${headHTML(d)}
+  <div class="band">חלק א' – רשימת בדיקות נדרשות</div>
+  <p class="instr">יש למלא לפני תחילת העבודה – זהה לכל היחידות. פורמט רישום: שם קונקטור + נקודה + מספר פין. לדוגמה: <bdi>P10.2</bdi> (קונקטור <bdi>P10</bdi>, פין 2). אם אין פין – רשום שם קונקטור בלבד.</p>
+  <table class="t"><colgroup><col style="width:11.5%"><col style="width:44.25%"><col style="width:44.25%"></colgroup>
+  <thead><tr><th>מס' בדיקה</th><th>מקור</th><th>יעד</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="foot"><div class="f">מספר דף:<span class="line s">${p.n}</span></div><div class="f">מתוך:<span class="line s">${p.total}</span></div></div>
+  <div class="foot foot2"><div class="f">הערות כלליות:<span class="line long editable notesA" data-key="notesA" dir="auto"></span></div></div>
+  </section>`;
+}
+
+function pageB(p,pi,d){
+  const widths=['4.17%','13.73%',...Array(10).fill('5.97%'),'12.24%','10.11%'];
+  const colgroup=widths.map(w=>`<col style="width:${w}">`).join('');
+  const ths=p.cols.map(n=>`<th class="${n?'':'off'}">${n??''}</th>`).join('');
+  const rows=p.rows.map((n,ri)=>{
+    if(!n) return `<tr class="offrow"><td class="no"></td><td></td>${p.cols.map(c=>`<td class="${c?'':'off'}"></td>`).join('')}<td></td><td></td></tr>`;
+    const sn=cellEdit(pi,ri,'sn','sn','');
+    const res=p.cols.map((c,ci)=>c ? cellEdit(pi,ri,'r'+ci,'res','') : `<td class="off"></td>`).join('');
+    const meg=cellEdit(pi,ri,'meg','meg','');
+    const pass=cellEdit(pi,ri,'pass','pass','');
+    return `<tr><td class="no">${n}</td>${sn}${res}${meg}${pass}</tr>`;
+  }).join('');
+  const rng=p.from===p.to
+    ? `המספר ${p.from} מתייחס למספר הבדיקה`
+    : `המספרים ${p.from}-${p.to} מתייחסים למספרי הבדיקות`;
+  return `<section class="page B">${headHTML(d)}
+  <div class="band">חלק ב' – תוצאות בדיקה לפי יחידה</div>
+  <p class="instr">${rng} מחלק א'. יש לרשום את ערך ההתנגדות באוהם (Ω) בכל תא.</p>
+  <table class="t"><colgroup>${colgroup}</colgroup>
+  <thead><tr><th>מס'</th><th>S/N</th>${ths}<th>MEGGER<br>(MΩ)</th><th>עבר /<br>לא עבר</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  <div class="foot">
+    <div class="f">מספר דף:<span class="line s">${p.n}</span></div>
+    <div class="f">מתוך:<span class="line s">${p.total}</span></div>
+    <div class="f">כמות יחידות סה"כ:<span class="line s">${d.units}</span></div>
+    <div class="f grow">הערות כלליות:<span class="line editable notesB" data-key="notesB" dir="auto"></span></div>
+  </div></section>`;
+}
+
+function openModal(){
+  const t=T(), withPins=getConns().filter(c=>c.pins>0);
+  let why='';
+  if(!withPins.length) why=t.whyNoPins;
+  else if(withPins.some(c=>!c.name)) why=t.whyNoName;
+  $('optAuto').disabled=!!why;
+  $('whyAuto').textContent=why;
+  $('whyAuto').hidden=!why;
+  document.querySelector('input[name=mode][value=blank]').checked=true;
+  $('modal').hidden=false;
+  document.querySelector('input[name=mode]:checked').focus();
+}
+
+function closeModal(){
+  $('modal').hidden=true;
+  $('btnCreate').focus();
+}
+
+$('btnCreate').onclick=()=>{ if(!$('btnCreate').disabled) openModal(); };
+$('btnCancel').onclick=closeModal;
+$('modal').addEventListener('click',e=>{ if(e.target===$('modal')) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('modal').hidden) closeModal(); });
+$('btnGo').onclick=()=>{
+  const mode=document.querySelector('input[name=mode]:checked').value;
+  $('modal').hidden=true;
+  generate(mode);
+};
+
+function updateToolbar(){
+  const t=T(), tb=$('toolbar');
+  const isAuto=curMode==='auto';
+  tb.classList.toggle('green',isAuto);
+  tb.classList.toggle('blue',!isAuto);
+  $('tbDot').textContent=isAuto?'🟢':'🔵';
+  $('tbTitle').textContent=isAuto?t.tbTitleAuto:t.tbTitleBlank;
+  $('tbTips').innerHTML=t.tips.map(x=>`<span>${x}</span>`).join('<span>·</span>');
+}
+
+function generate(mode){
+  curMode=mode;
+  data=readData();
+  const conns=getConns();
+  const labels=mode==='auto'?makeLabels(conns,data.tests):[];
+  model=buildModel(data,labels);
+  dirty=false;
+  clearSelection();
+  hideSeqFloat();
+  $('pvSummary').textContent=summaryText({aPages:model.aPages,bPages:model.bPages});
+  $('preview').innerHTML=model.pages.map((p,i)=>p.type==='A'?pageA(p,i,data):pageB(p,i,data)).join('');
+  updateToolbar();
+  $('screenForm').hidden=true;
+  $('screenPreview').hidden=false;
+  window.scrollTo(0,0);
+}
+
+$('btnBack').onclick=()=>{
+  if(dirty && !confirm(T().confirmBack)) return;
+  hideSeqFloat();
+  $('screenPreview').hidden=true;
+  $('screenForm').hidden=false;
+  window.scrollTo(0,0);
+};
+
+const editCell=e=>(e.target&&e.target.closest)?e.target.closest('td.edit'):null;
+function cellText(td){ return td.textContent.replace(/\s+/g,' ').trim(); }
+function markDirty(){ dirty=true; }
+$('preview').addEventListener('input',e=>{ if(editCell(e)) markDirty(); });
+
+let selected=new Set();
+function clearSelection(){ selected.forEach(td=>td&&td.classList.remove('selected')); selected.clear(); }
+function setSel(td,on){
+  if(on){ selected.add(td); td.classList.add('selected'); }
+  else { selected.delete(td); td.classList.remove('selected'); }
+}
+function orderedSelection(){
+  const all=[...$('preview').querySelectorAll('td.edit')];
+  return all.filter(td=>selected.has(td));
+}
+
+let mouseState=null;
+let activeCell=null;
+
+$('preview').addEventListener('mousedown',e=>{
+  if(e.button!==0) return;
+  const td=editCell(e); if(!td) return;
+  const ctrl=e.ctrlKey||e.metaKey;
+  mouseState={td,x:e.clientX,y:e.clientY,ctrl,moved:false,marking:false,markValue:true};
+  if(ctrl){
+    e.preventDefault();
+    mouseState.marking=true;
+    mouseState.markValue=!selected.has(td);
+    setSel(td,mouseState.markValue);
+    $('preview').classList.add('marking');
+  }
+});
+
+$('preview').addEventListener('mouseover',e=>{
+  if(!mouseState||!mouseState.marking) return;
+  const td=editCell(e); if(!td) return;
+  setSel(td,mouseState.markValue);
+});
+
+$('preview').addEventListener('mousemove',e=>{
+  if(!mouseState||mouseState.marking) return;
+  if(Math.abs(e.clientX-mouseState.x)>5||Math.abs(e.clientY-mouseState.y)>5) mouseState.moved=true;
+});
+
+document.addEventListener('mouseup',e=>{
+  if(!mouseState) return;
+  if(mouseState.marking){
+    $('preview').classList.remove('marking');
+    activeCell=mouseState.td;
+    mouseState=null;
+    return;
+  }
+  if(!mouseState.moved){
+    if(selected.size) clearSelection();
+    activeCell=mouseState.td;
+    const td=mouseState.td;
+    setTimeout(()=>{ try{ td.focus(); }catch(_){} },0);
+  }
+  mouseState=null;
+});
+
+let dragSrcCells=null;
+
+$('preview').addEventListener('dragstart',e=>{
+  const td=editCell(e);
+  if(!td || (mouseState&&mouseState.marking) || (mouseState&&mouseState.ctrl)){ e.preventDefault(); return; }
+  if(selected.has(td) && selected.size>1){ dragSrcCells=orderedSelection(); }
+  else { dragSrcCells=[td]; clearSelection(); }
+  td.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';
+  try{ e.dataTransfer.setData('text/plain',dragSrcCells.map(c=>c.textContent).join('\n')); }catch(_){}
+});
+
+$('preview').addEventListener('dragend',()=>{
+  if(dragSrcCells) dragSrcCells.forEach(c=>c.classList.remove('dragging'));
+  $('preview').querySelectorAll('td.dragover').forEach(td=>td.classList.remove('dragover'));
+  dragSrcCells=null;
+});
+
+$('preview').addEventListener('dragover',e=>{
+  const td=editCell(e);
+  if(!td || (dragSrcCells&&dragSrcCells.includes(td))) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect='move';
+  td.classList.add('dragover');
+});
+
+$('preview').addEventListener('dragleave',e=>{
+  const td=editCell(e);
+  if(td) td.classList.remove('dragover');
+});
+
+$('preview').addEventListener('drop',e=>{
+  const dst=editCell(e);
+  if(!dst||!dragSrcCells){ if(dst) dst.classList.remove('dragover'); return; }
+  e.preventDefault();
+  dst.classList.remove('dragover');
+  const vals=dragSrcCells.map(c=>c.textContent);
+  const targets=cellsFromDownSameCol(dst,vals.length);
+  if(targets.length<vals.length){ showToast(T().errNoRoom,e.clientX,e.clientY); return; }
+  const dstVals=targets.map(td=>td.textContent);
+  targets.forEach((td,i)=>{ td.textContent=vals[i]; });
+  dragSrcCells.forEach((c,i)=>{ c.textContent=dstVals[i]||''; });
+  clearSelection();
+  markDirty();
+});
+
+function cellsFromDownSameCol(startTd,count){
+  const page=startTd.closest('.page');
+  const f=startTd.dataset.f;
+  const colCells=[...page.querySelectorAll(`td.edit[data-f="${f}"]`)];
+  const idx=colCells.indexOf(startTd);
+  return colCells.slice(idx, idx+count);
+}
+
+let clipboard=null;
+
+$('preview').addEventListener('keydown',e=>{
+  const td=editCell(e);
+  if(td && e.key==='Enter'){
+    e.preventDefault();
+    const target=sameColDown(td);
+    if(target) focusCell(target); else td.blur();
+    return;
+  }
+  if(td && e.key==='Tab'){
+    e.preventDefault();
+    const all=[...$('preview').querySelectorAll('td.edit')];
+    const i=all.indexOf(td);
+    const nx=e.shiftKey?all[i-1]:all[i+1];
+    if(nx) focusCell(nx);
+    return;
+  }
+});
+
+function sameColDown(td){
+  const page=td.closest('.page'), f=td.dataset.f;
+  const col=[...page.querySelectorAll(`td.edit[data-f="${f}"]`)];
+  return col[col.indexOf(td)+1]||null;
+}
+
+function focusCell(td){
+  td.focus();
+  activeCell=td;
+  const s=window.getSelection(), r=document.createRange();
+  r.selectNodeContents(td);
+  r.collapse(false);
+  s.removeAllRanges();
+  s.addRange(r);
+}
+
+document.addEventListener('keydown',e=>{
+  if($('screenPreview').hidden) return;
+  const ctrl=e.ctrlKey||e.metaKey;
+  const inCell=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('edit');
+
+  if(ctrl && (e.key==='a'||e.key==='A') && inCell){
+    e.preventDefault();
+    const page=document.activeElement.closest('.page');
+    if(page){
+      clearSelection();
+      [...page.querySelectorAll('td.edit')].forEach(td=>setSel(td,true));
+    }
+    return;
+  }
+
+  if(e.key==='Backspace' && selected.size){
+    e.preventDefault();
+    selected.forEach(td=>td.textContent='');
+    markDirty();
+    return;
+  }
+
+  if(e.key==='Backspace' && !selected.size && !inCell && activeCell){
+    e.preventDefault();
+    activeCell.textContent='';
+    markDirty();
+    return;
+  }
+
+  if(ctrl && (e.key==='c'||e.key==='C')){
+    if(selected.size){
+      e.preventDefault();
+      const cells=orderedSelection();
+      clipboard={type:cells.length>1?'multi':'single', values:cells.map(c=>c.textContent)};
+    }else{
+      const ae=document.activeElement;
+      const cell=(ae&&ae.classList&&ae.classList.contains('edit'))?ae:activeCell;
+      if(cell){
+        e.preventDefault();
+        clipboard={type:'single', values:[cell.textContent]};
+      }
+    }
+    return;
+  }
+
+  if(ctrl && (e.key==='v'||e.key==='V')){
+    if(!clipboard) return;
+    const start=(selected.size?orderedSelection()[0]:activeCell);
+    if(!start) return;
+    e.preventDefault();
+    if(clipboard.type==='single'){
+      const targets=selected.size?orderedSelection():[start];
+      targets.forEach(td=>td.textContent=clipboard.values[0]);
+    }else{
+      const targets=cellsFromDownSameCol(start,clipboard.values.length);
+      if(targets.length<clipboard.values.length){
+        const rc=start.getBoundingClientRect();
+        showToast(T().errNoRoom, rc.left+rc.width/2, rc.top+rc.height/2);
+        return;
+      }
+      targets.forEach((td,i)=>td.textContent=clipboard.values[i]);
+    }
+    markDirty();
+    return;
+  }
+});
+
+$('preview').addEventListener('paste',e=>{
+  const td=editCell(e); if(!td) return;
+  const ae=document.activeElement;
+  const editing=ae&&ae.classList&&ae.classList.contains('edit');
+  if(!editing) return;
+  e.preventDefault();
+  const txt=(e.clipboardData||window.clipboardData).getData('text').replace(/[\r\n]+/g,' ');
+  document.execCommand('insertText',false,txt);
+  markDirty();
+});
+let seqAnchor=null;
+function hideSeqFloat(){ $('seqFloat').classList.remove('show'); seqAnchor=null; }
+function maybeShowSeqFloat(td){
+  const btn=$('seqFloat');
+  if(!td || td.dataset.col!=='sn' || !td.textContent.trim() || isNaN(parseInt(td.textContent.trim(),10))){
+    hideSeqFloat(); return;
+  }
+  seqAnchor=td;
+  btn.textContent=T().tbSeq;
+  btn.classList.add('show');
+  const rc=td.getBoundingClientRect();
+  btn.style.top=(window.scrollY+rc.bottom+6)+'px';
+  btn.style.left=(window.scrollX+rc.left)+'px';
+}
+
+$('preview').addEventListener('click',e=>{
+  const td=editCell(e);
+  if(td && td.dataset.col==='sn'){ maybeShowSeqFloat(td); hideFillFloat(); }
+  else if(td && (td.dataset.col==='res'||td.dataset.col==='meg'||td.dataset.col==='pass')){ maybeShowFillFloat(td); hideSeqFloat(); }
+  else { hideSeqFloat(); hideFillFloat(); }
+});
+
+$('preview').addEventListener('input',e=>{
+  const td=editCell(e);
+  if(td && td.dataset.col==='sn' && td===document.activeElement) maybeShowSeqFloat(td);
+  if(td && (td.dataset.col==='res'||td.dataset.col==='meg'||td.dataset.col==='pass') && td===document.activeElement) maybeShowFillFloat(td);
+});
+
+window.addEventListener('scroll',()=>{
+  if(seqAnchor) maybeShowSeqFloat(seqAnchor);
+  if(fillAnchor) maybeShowFillFloat(fillAnchor);
+});
+
+function allSnCellsOrdered(){
+  const cells=[];
+  const pages=[...$('preview').querySelectorAll('.page')];
+  pages.forEach((page,pi)=>{
+    page.querySelectorAll('tr').forEach(tr=>{
+      const no=tr.querySelector('td.no');
+      const sn=tr.querySelector('td.edit[data-col="sn"]');
+      if(no && sn && no.textContent.trim()!==''){
+        cells.push({sn,no:parseInt(no.textContent.trim(),10),pi});
+      }
+    });
+  });
+  return cells;
+}
+
+$('seqFloat').onclick=()=>{
+  if(!seqAnchor) return;
+  const startVal=parseInt(seqAnchor.textContent.trim(),10);
+  if(isNaN(startVal)) return;
+  const list=allSnCellsOrdered();
+  const startIdx=list.findIndex(x=>x.sn===seqAnchor);
+  if(startIdx<0) return;
+  const unitToSn=new Map();
+  let cur=startVal;
+  let prevNo=null, prevPi=null;
+  for(let i=startIdx;i<list.length;i++){
+    const item=list[i];
+    const sameUnitRepeat=(prevNo!==null && item.pi!==prevPi && item.no<=prevNo);
+    if(sameUnitRepeat && unitToSn.has('unit:'+prevPi+':'+item.no)){
+      const val=unitToSn.get('unit:'+prevPi+':'+item.no);
+      item.sn.textContent=val;
+    }else{
+      if(i===startIdx){ cur=startVal; } else { cur++; }
+      const val=String(cur);
+      unitToSn.set('unit:'+item.pi+':'+item.no,val);
+      item.sn.textContent=val;
+    }
+    prevNo=item.no; prevPi=item.pi;
+  }
+  markDirty();
+};
+
+let fillAnchor=null;
+function hideFillFloat(){ $('fillFloat').classList.remove('show'); fillAnchor=null; }
+function maybeShowFillFloat(td){
+  const btn=$('fillFloat');
+  const col=td&&td.dataset.col;
+  if(!td || !(col==='res'||col==='meg'||col==='pass') || !td.textContent.trim()){
+    hideFillFloat(); return;
+  }
+  fillAnchor=td;
+  btn.textContent=T().fillBtn;
+  btn.classList.add('show');
+  const rc=td.getBoundingClientRect();
+  btn.style.top=(window.scrollY+rc.bottom+6)+'px';
+  btn.style.left=(window.scrollX+rc.left)+'px';
+}
+
+function colTestNum(td){
+  const table=td.closest('table');
+  if(!table) return null;
+  const cellIndex=td.cellIndex;
+  const headRow=table.querySelector('thead tr');
+  if(!headRow) return null;
+  const th=headRow.cells[cellIndex];
+  if(!th) return null;
+  const n=parseInt(th.textContent.trim(),10);
+  return isNaN(n)?null:n;
+}
+
+function startUnitOf(td){
+  const tr=td.closest('tr');
+  const no=tr&&tr.querySelector('td.no');
+  const n=no?parseInt(no.textContent.trim(),10):NaN;
+  return isNaN(n)?null:n;
+}
+
+$('fillFloat').onclick=()=>{
+  if(!fillAnchor) return;
+  const val=fillAnchor.textContent;
+  const col=fillAnchor.dataset.col;
+  const startUnit=startUnitOf(fillAnchor);
+  if(startUnit===null) return;
+  const pages=[...$('preview').querySelectorAll('.page')];
+  if(col==='res'){
+    const testNum=colTestNum(fillAnchor);
+    if(testNum===null) return;
+    pages.forEach(page=>{
+      const headRow=page.querySelector('thead tr');
+      if(!headRow) return;
+      let colIdx=-1;
+      [...headRow.cells].forEach((th,i)=>{ if(parseInt(th.textContent.trim(),10)===testNum) colIdx=i; });
+      if(colIdx<0) return;
+      page.querySelectorAll('tbody tr').forEach(tr=>{
+        const no=tr.querySelector('td.no');
+        const u=no?parseInt(no.textContent.trim(),10):NaN;
+        if(isNaN(u)||u<startUnit) return;
+        const cell=tr.cells[colIdx];
+        if(cell&&cell.classList.contains('edit')) cell.textContent=val;
+      });
+    });
+  }else{
+    pages.forEach(page=>{
+      page.querySelectorAll('td.edit[data-col="'+col+'"]').forEach(cell=>{
+        const tr=cell.closest('tr');
+        const no=tr&&tr.querySelector('td.no');
+        const u=no?parseInt(no.textContent.trim(),10):NaN;
+        if(isNaN(u)||u<startUnit) return;
+        cell.textContent=val;
+      });
+    });
+  }
+  markDirty();
+};
+
+$('preview').addEventListener('dblclick',e=>{
+  const ln=e.target.closest('.line.editable'); if(!ln) return;
+  ln.setAttribute('contenteditable','true');
+  ln.classList.add('editing');
+  focusLine(ln);
+});
+
+function focusLine(ln){
+  ln.focus();
+  const s=window.getSelection(), r=document.createRange();
+  r.selectNodeContents(ln);
+  r.collapse(false);
+  s.removeAllRanges();
+  s.addRange(r);
+}
+
+$('preview').addEventListener('blur',e=>{
+  const ln=e.target.closest&&e.target.closest('.line.editable');
+  if(ln){ ln.removeAttribute('contenteditable'); ln.classList.remove('editing'); markDirty(); }
+},true);
+
+let toastTimer=null;
+function showToast(msg,x,y){
+  const t=$('toast');
+  t.textContent=msg;
+  const pad=12;
+  let left=x+pad, top=y+pad;
+  t.style.left='0'; t.style.top='0'; t.classList.add('show');
+  const w=t.offsetWidth, h=t.offsetHeight;
+  if(left+w>window.innerWidth-8) left=window.innerWidth-w-8;
+  if(top+h>window.innerHeight-8) top=y-h-pad;
+  t.style.left=Math.max(8,left)+'px';
+  t.style.top=Math.max(8,top)+'px';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ t.classList.remove('show'); },3000);
+}
+
+$('btnPrintTop').onclick=()=>{ if(model) window.print(); };
+$('btnPrintBottom').onclick=()=>{ if(model) window.print(); };
+
+function cellVal(pi,ri,f){
+  const td=$('preview').querySelector(`td.edit[data-p="${pi}"][data-r="${ri}"][data-f="${f}"]`);
+  return td?cellText(td):'';
+}
+
+function lineVal(pi,key){
+  const page=$('preview').querySelectorAll('.page')[pi];
+  if(!page) return '';
+  const ln=page.querySelector('.line.editable[data-key="'+key+'"]');
+  return ln?ln.textContent.trim():'';
+}
+
+function buildExcel(d,m){
+  const bd=['Bottom','Left','Right','Top'].map(x=>`<Border ss:Position="${x}" ss:LineStyle="Continuous" ss:Weight="1"/>`).join('');
+  const styles=`<Styles>
+  <Style ss:ID="Default"><Alignment ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="10"/></Style>
+  <Style ss:ID="title"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="16" ss:Bold="1"/></Style>
+  <Style ss:ID="sub"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="11" ss:Bold="1"/></Style>
+  <Style ss:ID="lbl"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/></Style>
+  <Style ss:ID="band"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="12" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#333333" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="note"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="9" ss:Bold="1"/></Style>
+  <Style ss:ID="hdr"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders>${bd}</Borders><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#F0F0F0" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="cell"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders>${bd}</Borders></Style>
+  <Style ss:ID="num"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders>${bd}</Borders><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/></Style>
+  <Style ss:ID="off"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders>${bd}</Borders><Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/></Style>
+  </Styles>`;
+  const c=(v,st,mg)=>{
+    const has=v!==''&&v!=null;
+    const type=typeof v==='number'?'Number':'String';
+    return `<Cell${mg?` ss:MergeAcross="${mg}"`:''} ss:StyleID="${st}">${has?`<Data ss:Type="${type}">${esc(v)}</Data>`:''}</Cell>`;
+  };
+  const r=(cells,h)=>`<Row${h?` ss:Height="${h}"`:''}>${cells.join('')}</Row>`;
+  const blank='<Row/>';
+  const instrA='יש למלא לפני תחילת העבודה – זהה לכל היחידות. פורמט רישום: שם קונקטור + נקודה + מספר פין. לדוגמה: P10.2 (קונקטור P10, פין 2). אם אין פין – רשום שם קונקטור בלבד.';
+  const sheets=m.pages.map((p,pi)=>{
+    let cols,rows=[],opts;
+    const dateV=lineVal(pi,'date'), drawV=lineVal(pi,'drawing')||d.drawing, testerV=lineVal(pi,'tester');
+    if(p.type==='A'){
+      const notesV=lineVal(pi,'notesA');
+      cols=[90,230,230];
+      rows.push(r([c('בדיקה חשמלית ידנית','title',2)],26));
+      rows.push(r([c('מחלקת חשמל','sub',2)],20)); rows.push(blank);
+      rows.push(r([c('תאריך','lbl'),c('מספר שרטוט','lbl'),c('שם בודק','lbl')]));
+      rows.push(r([c(dateV,'cell'),c(drawV,'cell'),c(testerV,'cell')],22)); rows.push(blank);
+      rows.push(r([c("חלק א' – רשימת בדיקות נדרשות",'band',2)],24));
+      rows.push(r([c(instrA,'note',2)],48));
+      rows.push(r([c("מס' בדיקה",'hdr'),c('מקור','hdr'),c('יעד','hdr')],24));
+      p.rows.forEach((x,ri)=>rows.push(r(x?[c(x.n,'num'),c(cellVal(pi,ri,'s'),'cell'),c(cellVal(pi,ri,'d'),'cell')]:[c('','cell'),c('','cell'),c('','cell')],22)));
+      rows.push(blank);
+      rows.push(r([c(`מספר דף: ${p.n}   מתוך: ${p.total}`,'lbl',2)]));
+      rows.push(r([c('הערות כלליות:','lbl'),c(notesV,'cell',1)],22));
+      opts='<DisplayRightToLeft/>';
+    }else{
+      const notesV=lineVal(pi,'notesB');
+      cols=[40,90,...Array(10).fill(45),75,75];
+      const rng=p.from===p.to
+        ? `המספר ${p.from} מתייחס למספר הבדיקה`
+        : `המספרים ${p.from}-${p.to} מתייחסים למספרי הבדיקות`;
+      rows.push(r([c('בדיקה חשמלית ידנית','title',13)],26));
+      rows.push(r([c('מחלקת חשמל','sub',13)],20)); rows.push(blank);
+      rows.push(r([c('תאריך','lbl',4),c('מספר שרטוט','lbl',4),c('שם בודק','lbl',3)]));
+      rows.push(r([c(dateV,'cell',4),c(drawV,'cell',4),c(testerV,'cell',3)],22)); rows.push(blank);
+      rows.push(r([c("חלק ב' – תוצאות בדיקה לפי יחידה",'band',13)],24));
+      rows.push(r([c(`${rng} מחלק א'. יש לרשום את ערך ההתנגדות באוהם (Ω) בכל תא.`,'note',13)],22));
+      rows.push(r([c("מס'",'hdr'),c('S/N','hdr'),...p.cols.map(n=>c(n??'',n?'hdr':'off')),c('MEGGER (MΩ)','hdr'),c('עבר / לא עבר','hdr')],30));
+      p.rows.forEach((n,ri)=>{
+        if(!n){ rows.push(r([c('','cell'),c('','cell'),...p.cols.map(()=>c('','cell')),c('','cell'),c('','cell')],20)); return; }
+        rows.push(r([c(n,'num'),c(cellVal(pi,ri,'sn'),'cell'),...p.cols.map((cn,ci)=>c(cn?cellVal(pi,ri,'r'+ci):'',cn?'cell':'off')),c(cellVal(pi,ri,'meg'),'cell'),c(cellVal(pi,ri,'pass'),'cell')],20));
+      });
+      rows.push(blank);
+      rows.push(r([c(`מספר דף: ${p.n}   מתוך: ${p.total}   כמות יחידות סה"כ: ${d.units}`,'lbl',13)]));
+      rows.push(r([c('הערות כלליות:','lbl',1),c(notesV,'cell',11)],22));
+      opts='<PageSetup><Layout x:Orientation="Landscape"/></PageSetup><DisplayRightToLeft/>';
+    }
+    const name=(p.type==='A'?'חלק א ':'חלק ב ')+p.n;
+    return `<Worksheet ss:Name="${name}"><Table>${cols.map(w=>`<Column ss:Width="${w}"/>`).join('')}${rows.join('')}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">${opts}</WorksheetOptions></Worksheet>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${styles}${sheets}</Workbook>`;
+}
+
+$('btnExcel').onclick=()=>{
+  if(!model) return;
+  const xml=buildExcel(data,model);
+  const blob=new Blob([xml],{type:'application/vnd.ms-excel'});
+  const a=document.createElement('a');
+  const safe=(data.drawing||'ללא_שרטוט').replace(/[\\/:*?"<>|]/g,'_');
+  a.href=URL.createObjectURL(blob);
+  a.download=`דפי_בדיקה_${safe}.xls`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+
+addConn(false);
+applyLang('he');
+</script>
+</body>
+</html>
